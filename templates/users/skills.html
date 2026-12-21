@@ -8,7 +8,7 @@
 <details id="skills" data-add="{% url 'add_skill' user.pk %}" data-search="{% url 'suggest' %}">
 <summary>+ Добавить навык</summary>
 {% csrf_token %}
-<input type="text" maxlength="124" autocomplete="off" placeholder="Например, Python" aria-label="Название навыка">
+<input type="text" maxlength="{{ skill_max_length }}" autocomplete="off" placeholder="Например, Python" aria-label="Название навыка">
 <div id="options" class="row"></div>
 </details>
 {% endif %}

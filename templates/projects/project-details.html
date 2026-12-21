@@ -5,7 +5,7 @@
 <article class="panel detail">
 {% include 'projects/byline.html' %}
 <h1>{{ project.name }}</h1>
-<small>{{ project.created_at|date:"j E Y" }}</small>
+<small>{{ project.created_at|date:"j E Y" }} · Участников: {{ members|length }}</small>
 {{ project.description|default:"Без описания"|linebreaks }}
 {% if project.github_url %}<p><a href="{{ project.github_url }}">Репозиторий на GitHub ↗</a></p>{% endif %}
 <div class="row">
@@ -13,8 +13,8 @@
   {% csrf_token %}
   {% if request.user == project.owner %}
     <a class="btn" href="{% url 'edit' project.pk %}">Редактировать проект</a>
-    {% if project.status == 'open' %}<button data-post="{% url 'complete' project.pk %}">Завершить проект</button>{% endif %}
-  {% elif project.status == 'open' %}
+    {% if project.is_open %}<button data-post="{% url 'complete' project.pk %}">Завершить проект</button>{% endif %}
+  {% elif project.is_open %}
     <button data-post="{% url 'join' project.pk %}">{% if joined %}Отказаться от участия{% else %}Присоединиться к проекту{% endif %}</button>
   {% endif %}
 {% endif %}
@@ -22,7 +22,7 @@
 </div>
 {% if request.user == project.owner %}
 <h2>Участники проекта</h2>
-{% for member in project.participants.all %}<p><a class="author" href="{% url 'profile' member.pk %}"><img src="{{ member.avatar.url }}" alt="">{{ member }}</a></p>{% endfor %}
+{% for member in members %}<p><a class="author" href="{% url 'profile' member.pk %}"><img src="{{ member.avatar.url }}" alt="">{{ member }}</a></p>{% endfor %}
 {% endif %}
 </article>
 {% endblock %}

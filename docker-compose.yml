@@ -17,6 +17,8 @@ services:
     environment:
       <<: *db
       DB_HOST: db
+      DEBUG: "${DEBUG:-True}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}"
       SECRET_KEY: ${SECRET_KEY:-teamfinder-local-development-only}
     ports:
       - "127.0.0.1:8000:8000"

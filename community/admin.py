@@ -1,24 +1,11 @@
 from django.contrib import admin
+from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 
-from .forms import EmailForm
-from .models import Project, Skill, User, normalize_phone
+from .forms import AddUserForm, EditUserForm
+from .models import Project, Skill
 
-
-class AddUserForm(UserCreationForm, EmailForm):
-    class Meta:
-        model = User
-        fields = ('email', 'name', 'surname')
-
-
-class EditUserForm(UserChangeForm, EmailForm):
-    class Meta:
-        model = User
-        fields = '__all__'
-
-    def clean_phone(self):
-        return normalize_phone(self.cleaned_data['phone'])
+User = get_user_model()
 
 
 @admin.register(User)
@@ -30,12 +17,36 @@ class AccountAdmin(UserAdmin):
     search_fields = ('email', 'name', 'surname')
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
-        ('Профиль', {'fields': ('name', 'surname', 'avatar', 'phone', 'github_url',
-                                'about', 'skills')}),
-        ('Доступ', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups',
-                               'user_permissions')}),
+        (
+            'Профиль',
+            {
+                'fields': (
+                    'name',
+                    'surname',
+                    'avatar',
+                    'phone',
+                    'github_url',
+                    'about',
+                    'skills',
+                )
+            },
+        ),
+        (
+            'Доступ',
+            {
+                'fields': (
+                    'is_active',
+                    'is_staff',
+                    'is_superuser',
+                    'groups',
+                    'user_permissions',
+                )
+            },
+        ),
     )
-    add_fieldsets = ((None, {'fields': ('email', 'name', 'surname', 'password1', 'password2')}),)
+    add_fieldsets = (
+        (None, {'fields': ('email', 'name', 'surname', 'password1', 'password2')}),
+    )
 
 
 @admin.register(Project)

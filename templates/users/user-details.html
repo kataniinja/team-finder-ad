@@ -17,6 +17,6 @@
 <div class="row heading"><h2>Проекты пользователя</h2>
 {% if request.user == user %}<a class="btn right" href="{% url 'create' %}">+ Добавить проект</a>{% endif %}</div>
 <div class="grid">
-{% for project in user.owned_projects.all %}{% include 'projects/card.html' %}{% empty %}Пока нет проектов.{% endfor %}
+{% for project in owned_projects %}{% include 'projects/card.html' %}{% empty %}Пока нет проектов.{% endfor %}
 </div>
 {% endblock %}
