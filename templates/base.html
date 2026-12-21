@@ -1,0 +1,34 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title }}{% endblock %} · Team Finder</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script defer src="{% static 'js/skills.js' %}"></script>
+</head>
+<body>
+<header><nav>
+  <a class="brand" href="/"><span>◩</span> Team Finder</a>
+  <a href="{% url 'projects' %}" {% if '/project' in request.path %}class="active"{% endif %}>Проекты</a>
+  <a href="{% url 'people' %}" {% if request.path == '/users/list/' %}class="active"{% endif %}>Участники</a>
+  <div class="row right">
+  {% if request.user.is_authenticated %}
+    <a class="author" href="{% url 'profile' request.user.pk %}"><img src="{{ request.user.avatar.url }}" alt="">{{ request.user.name }}</a>
+    <details class="menu"><summary aria-label="Меню профиля">▾</summary>
+    <div class="panel">
+    <a href="{% url 'profile_edit' %}">Редактировать профиль</a>
+    <a href="{% url 'password' %}">Сменить пароль</a>
+    <form method="post"  action="{% url 'logout' %}">{% csrf_token %}<button class="link">Выйти</button></form></div></details>
+  {% else %}
+    <a href="{% url 'login' %}">Войти</a><a class="btn" href="{% url 'register' %}">Регистрация</a>
+  {% endif %}
+  </div>
+</nav></header>
+<main>
+{% for message in messages %}<p class="panel">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}
+<p id="feedback" role="status"></p>
+</main>
+</body></html>

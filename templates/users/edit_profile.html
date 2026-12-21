@@ -1,0 +1,4 @@
+{% extends 'form.html' %}
+{% block extra %}
+{% include 'users/skills.html' with user=request.user %}
+{% endblock %}

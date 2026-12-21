@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Участники{% endblock %}
+{% block content %}
+<h1>Участники <small>{{ page.paginator.count }}</small></h1>
+<section class="panel filter">
+<strong>Фильтр по навыкам</strong>
+{% if active_skill %}<a href="{% url 'people' %}">Сбросить ×</a>{% endif %}
+<div class="row">
+{% for skill in all_skills %}
+<a href="?skill={{ skill.name|urlencode }}" class="tag {% if active_skill == skill.name %}selected{% endif %}">{{ skill }}</a>
+{% empty %}Пока нет навыков{% endfor %}
+</div>
+</section>
+<div class="grid">
+{% for person in participants %}
+<article class="panel">
+  <a class="author" href="{% url 'profile' person.pk %}"><img class="large" src="{{ person.avatar.url }}" alt="">{{ person }}</a>
+  <p>{{ person.skills.all|join:" · " }}</p>
+  <details><summary>Посмотреть контакты</summary>{% include 'users/contacts.html' %}</details>
+</article>
+{% empty %}<p>С этим навыком никого не нашли.</p>{% endfor %}
+</div>
+{% include 'page.html' %}
+{% endblock %}

@@ -1,0 +1,6 @@
+<article class="panel card">
+{% include 'projects/byline.html' %}
+<h2><a href="{% url 'project' project.pk %}">{{ project.name }}</a></h2>
+<p>{{ project.description|default:"Без описания"|truncatechars:145 }}</p>
+<div class="row foot">{{ project.created_at|date:"j E Y" }}<a class="arrow" href="{% url 'project' project.pk %}" aria-label="Открыть проект">↗</a></div>
+</article>

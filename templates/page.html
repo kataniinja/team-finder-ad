@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<div class="row pages">
+  {% if page.has_previous %}<a class="tag" href="?page={{ page.previous_page_number }}{% if active_skill %}&amp;skill={{ active_skill|urlencode }}{% endif %}">← Назад</a>{% endif %}
+  {{ page.number }} из {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a class="tag" href="?page={{ page.next_page_number }}{% if active_skill %}&amp;skill={{ active_skill|urlencode }}{% endif %}">Далее →</a>{% endif %}
+</div>
+{% endif %}

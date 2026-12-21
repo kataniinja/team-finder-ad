@@ -1,185 +1,113 @@
-// Profile skills UI logic
-(function(){
-  document.addEventListener("DOMContentLoaded", () => {
-    const container = document.getElementById("skills-container");
-    if (!container) return;
+const select = selector => document.querySelector(selector);
+const feedback = select('#feedback');
 
-    const projectId = container.dataset.projectId;
-    const userId = container.dataset.userId;
+function notify(message) {
+  feedback.textContent = message;
+  clearTimeout(notify.timeout);
+  notify.timeout = setTimeout(() => feedback.textContent = '', 3500);
+}
 
-    let skillsUrl, addUrl, removeUrl;
-    if (userId) {
-      skillsUrl = `/users/skills/`;
-      addUrl = `/users/${userId}/skills/add/`;
-      removeUrl = (skillId) => `/users/${userId}/skills/${skillId}/remove/`;
-    } else {
-      skillsUrl = `/projects/skills/`;
-      addUrl = `/projects/${projectId}/skills/add/`;
-      removeUrl = (skillId) => `/projects/${projectId}/skills/${skillId}/remove/`;
-    }
-
-    const addBtn = document.getElementById("add-skill-btn");
-    const inputWrapper = document.getElementById("skill-input-wrapper");
-    const input = document.getElementById("skill-input");
-    const suggestions = document.getElementById("skill-suggestions");
-
-    if (!addBtn || !inputWrapper || !input || !suggestions) return;
-
-    addBtn.addEventListener("click", () => {
-      addBtn.classList.add("hidden");
-      inputWrapper.classList.remove("hidden");
-      input.value = "";
-      suggestions.innerHTML = "";
-      suggestions.classList.add("hidden");
-      input.focus();
-    });
-
-    let t = null;
-    input.addEventListener("input", () => {
-      const q = input.value.trim();
-      clearTimeout(t);
-      if (!q) {
-        suggestions.classList.add("hidden");
-        suggestions.innerHTML = "";
-        return;
-      }
-      t = setTimeout(async () => {
-        const res = await fetch(`${skillsUrl}?q=${encodeURIComponent(q)}`);
-        if (!res.ok) return;
-        const data = await res.json();
-
-        suggestions.innerHTML = "";
-        data.forEach(s => {
-          const li = document.createElement("li");
-          li.textContent = s.name;
-          li.dataset.id = s.id;
-          li.className = "suggestion-item";
-          suggestions.appendChild(li);
-        });
-
-        const exact = data.some(s => s.name.toLowerCase() === q.toLowerCase());
-        if (!exact) {
-          const liNew = document.createElement("li");
-          liNew.textContent = `Создать «${q}»`;
-          liNew.dataset.name = q;
-          liNew.className = "create-new";
-          suggestions.appendChild(liNew);
-        }
-
-        suggestions.classList.remove("hidden");
-      }, 200);
-    });
-
-    suggestions.addEventListener("mousedown", async (e) => {
-      const li = e.target.closest("li");
-      if (!li) return;
-
-      if (li.classList.contains("create-new")) {
-        await addSkillByName(li.dataset.name);
-      } else if (li.dataset.id) {
-        await addSkillById(li.dataset.id);
-      }
-      hideInput();
-    });
-
-    input.addEventListener("keydown", async (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        const q = input.value.trim();
-        if (!q) return;
-
-        const first = suggestions.querySelector("li");
-        if (first && first.dataset.id) {
-          await addSkillById(first.dataset.id);
-        } else {
-          await addSkillByName(q);
-        }
-        hideInput();
-      }
-      if (e.key === "Escape") {
-        hideInput();
-      }
-    });
-
-    input.addEventListener("blur", () => setTimeout(hideInput, 120));
-
-    function hideInput() {
-      inputWrapper.classList.add("hidden");
-      suggestions.classList.add("hidden");
-      addBtn.classList.remove("hidden");
-    }
-
-    container.addEventListener("click", async (e) => {
-      if (e.target.classList.contains("remove-skill-btn")) {
-        const chip = e.target.closest(".skill-chip");
-        const skillId = chip.dataset.id;
-        const res = await fetch(removeUrl(skillId), {
-          method: "POST",
-          headers: { "X-CSRFToken": getCookie("csrftoken") }
-        });
-        if (res.ok) {
-          chip.remove();
-        }
-      }
-    });
-
-    async function addSkillById(skillId) {
-      const res = await fetch(addUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRFToken": getCookie("csrftoken"),
-        },
-        body: JSON.stringify({ skill_id: skillId }),
-      });
-      if (res.ok) {
-        const skill = await res.json();
-        appendChip(skill.id, skill.name);
-      }
-    }
-
-    async function addSkillByName(name) {
-      const res = await fetch(addUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRFToken": getCookie("csrftoken"),
-        },
-        body: JSON.stringify({ name }),
-      });
-      if (res.ok) {
-        const skill = await res.json();
-        appendChip(skill.id, skill.name);
-      }
-    }
-
-    function appendChip(id, name) {
-      if (container.querySelector(`.skill-chip[data-id="${id}"]`)) return;
-
-      const chip = document.createElement("span");
-      chip.className = "skill-chip";
-      chip.dataset.id = id;
-      chip.innerHTML = `${name} <button type="button" class="remove-skill-btn" aria-label="Удалить" title="Удалить">×</button>`;
-
-      container.insertBefore(chip, addBtn);
-
-      const empty = container.querySelector(".skill-empty");
-      if (empty) empty.remove();
-    }
-
-    function getCookie(name) {
-      let cookieValue = null;
-      if (document.cookie && document.cookie !== "") {
-        const cookies = document.cookie.split(";");
-        for (let cookie of cookies) {
-          cookie = cookie.trim();
-          if (cookie.startsWith(name + "=")) {
-            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-            break;
-          }
-        }
-      }
-      return cookieValue;
-    }
+async function post(url, data = {}) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {'X-CSRFToken': select('[name=csrfmiddlewaretoken]').value},
+    body: new URLSearchParams(data)
   });
-})();
+  if (response.redirected) {
+    location.assign(response.url);
+    return;
+  }
+  if (!response.ok) throw new Error('Не удалось сохранить. Обновите страницу и повторите.');
+  return response.json();
+}
+
+document.addEventListener('click', async event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const {share, post: url, remove} = button.dataset;
+  if (share !== undefined) {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      notify('Ссылка скопирована');
+    } catch {
+      window.prompt('Скопируйте ссылку', location.href);
+    }
+  }
+  if (!url && !remove) return;
+  button.disabled = true;
+  try {
+    await post(url || remove);
+    if (remove) button.parentElement.remove();
+    else location.reload();
+  } catch {
+    notify('Действие недоступно. Обновите страницу.');
+    button.disabled = false;
+  }
+});
+
+const editor = select('#skills');
+if (editor) {
+  const input = editor.querySelector('input[type=text]');
+  const options = select('#options');
+  let timer;
+  let revision = 0;
+  editor.ontoggle = () => { if (editor.open) input.focus(); };
+
+  function option(label, data) {
+    const button = document.createElement('button');
+    button.className = 'tag';
+    button.textContent = label;
+    button.onclick = async () => {
+      revision++;
+      options.replaceChildren();
+      input.disabled = true;
+      try {
+        const result = await post(editor.dataset.add, data);
+        if (result.added) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          const remove = document.createElement('button');
+          remove.className = 'link';
+          remove.textContent = '×';
+          remove.setAttribute('aria-label', 'Удалить ' + result.name);
+          remove.dataset.remove = new URL('../' + result.skill_id + '/remove/',
+            new URL(editor.dataset.add, location.href)).pathname;
+          tag.append(result.name, remove);
+          select('#tags').append(tag);
+        } else notify('Этот навык уже есть в профиле');
+        input.value = '';
+      } catch {
+        notify('Не удалось добавить навык. Повторите ввод.');
+      } finally {
+        input.disabled = false;
+        input.focus();
+      }
+    };
+    options.append(button);
+  }
+
+  input.oninput = () => {
+    clearTimeout(timer);
+    const current = ++revision;
+    const name = input.value.trim().replace(/\s+/g, ' ');
+    options.replaceChildren();
+    if (!name) return;
+    timer = setTimeout(async () => {
+      try {
+        const response = await fetch(editor.dataset.search + '?q=' + encodeURIComponent(name));
+        const items = await response.json();
+        if (revision !== current) return;
+        items.forEach(item => option(item.name, {skill_id: item.id}));
+        if (!items.some(item => item.name.toLowerCase() === name.toLowerCase())) {
+          option('Создать «' + name + '»', {name});
+        }
+      } catch {
+        notify('Не удалось загрузить подсказки');
+      }
+    }, 200);
+  };
+  input.onkeydown = event => {
+    if (event.key === 'Enter') options.firstElementChild?.click();
+    if (event.key === 'Escape') editor.open = false;
+  };
+}

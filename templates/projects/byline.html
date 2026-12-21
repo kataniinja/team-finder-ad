@@ -1,0 +1,4 @@
+<div class="row">
+<a class="author" href="{% url 'profile' project.owner_id %}"><img src="{{ project.owner.avatar.url }}" alt="">{{ project.owner }}</a>
+<span class="status {{ project.status }}">{{ project.get_status_display }}</span>
+</div>

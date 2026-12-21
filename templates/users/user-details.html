@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{{ user }}{% endblock %}
+{% block content %}
+<section class="panel">
+<div class="row">
+<img class="large" src="{{ user.avatar.url }}" alt="">
+<h1>{{ user }}</h1>
+<button class="tag right" data-share>Поделиться профилем</button>
+</div>
+{{ user.about|linebreaks }}
+{% include 'users/contacts.html' with person=user %}
+{% if request.user == user %}
+<div class="row"><a href="{% url 'profile_edit' %}">Редактировать профиль</a><a href="{% url 'password' %}">Сменить пароль</a></div>
+{% endif %}
+{% include 'users/skills.html' %}
+</section>
+<div class="row heading"><h2>Проекты пользователя</h2>
+{% if request.user == user %}<a class="btn right" href="{% url 'create' %}">+ Добавить проект</a>{% endif %}</div>
+<div class="grid">
+{% for project in user.owned_projects.all %}{% include 'projects/card.html' %}{% empty %}Пока нет проектов.{% endfor %}
+</div>
+{% endblock %}
